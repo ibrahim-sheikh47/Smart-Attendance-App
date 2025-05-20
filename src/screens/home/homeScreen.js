@@ -8,6 +8,7 @@ import {
   SafeAreaView,
   ActivityIndicator,
   RefreshControl,
+  Platform,
 } from "react-native";
 import { format } from "date-fns";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
@@ -16,6 +17,8 @@ import AttendanceItem from "../../components/AttendanceItem";
 import ProfileHeader from "../../components/ProfileHeader";
 import { colors } from "../../constants/colors";
 import { auth, firestoreDb } from "../../config/firebaseConfig";
+
+import { StatusBar } from "expo-status-bar";
 import {
   collection,
   query,
@@ -77,7 +80,10 @@ const HomeScreen = () => {
 
       if (todayCheckOut.checkOutTime instanceof Timestamp) {
         checkOutTime = todayCheckOut.checkOutTime.toDate();
-      } else if (todayCheckOut.checkOutTime && todayCheckOut.checkOutTime.seconds) {
+      } else if (
+        todayCheckOut.checkOutTime &&
+        todayCheckOut.checkOutTime.seconds
+      ) {
         checkOutTime = new Date(todayCheckOut.checkOutTime.seconds * 1000);
       } else {
         checkOutTime = new Date(todayCheckOut.checkOutTime);
@@ -166,7 +172,7 @@ const HomeScreen = () => {
         const checkInRecords = [];
         let todayCheckInRecord = null;
 
-        checkInsSnapshot.forEach(doc => {
+        checkInsSnapshot.forEach((doc) => {
           const data = doc.data();
           const checkInTime = convertTimestampToDate(data.checkInTime);
 
@@ -179,7 +185,7 @@ const HomeScreen = () => {
             date: format(checkInTime, "MMMM dd, yyyy"),
             time: format(checkInTime, "HH:mm"),
             status: data.isLate ? "Late" : "Early",
-            timestamp: checkInTime
+            timestamp: checkInTime,
           };
 
           checkInRecords.push(record);
@@ -189,7 +195,7 @@ const HomeScreen = () => {
             todayCheckInRecord = {
               id: doc.id,
               ...data,
-              checkInTime: checkInTime
+              checkInTime: checkInTime,
             };
           }
         });
@@ -214,7 +220,7 @@ const HomeScreen = () => {
         const checkOutRecords = [];
         let todayCheckOutRecord = null;
 
-        checkOutsSnapshot.forEach(doc => {
+        checkOutsSnapshot.forEach((doc) => {
           const data = doc.data();
           const checkOutTime = convertTimestampToDate(data.checkOutTime);
 
@@ -227,7 +233,7 @@ const HomeScreen = () => {
             date: format(checkOutTime, "MMMM dd, yyyy"),
             time: format(checkOutTime, "HH:mm"),
             status: data.isEarly ? "Early" : "Late",
-            timestamp: checkOutTime
+            timestamp: checkOutTime,
           };
 
           checkOutRecords.push(record);
@@ -237,7 +243,7 @@ const HomeScreen = () => {
             todayCheckOutRecord = {
               id: doc.id,
               ...data,
-              checkOutTime: checkOutTime
+              checkOutTime: checkOutTime,
             };
           }
         });
@@ -256,13 +262,14 @@ const HomeScreen = () => {
 
         setAttendanceData(combinedRecords);
         setError(null);
-
       } catch (error) {
         console.error("Error fetching attendance data:", error);
 
         // Handle index error specifically
         if (error.message && error.message.includes("requires an index")) {
-          setError("Database index required. Please contact your administrator.");
+          setError(
+            "Database index required. Please contact your administrator."
+          );
 
           // In a production app, you might want to log this error to a service
           console.log("Index error:", error.message);
@@ -270,7 +277,6 @@ const HomeScreen = () => {
           setError("Failed to load attendance data. Please try again.");
         }
       }
-
     } catch (err) {
       console.error("Error fetching attendance data:", err);
       setError("Failed to load attendance data");
@@ -313,101 +319,117 @@ const HomeScreen = () => {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      {/* Profile Header Component */}
-      <ProfileHeader />
+    <View style={styles.androidSafeArea}>
+      <SafeAreaView style={styles.container}>
+        {/* Profile Header Component */}
+        <ProfileHeader />
 
-      {/* Status Section */}
-      <View style={styles.statusSection}>
-        <View style={styles.statusHeader}>
-          <Text style={styles.statusTitle}>Today's Status</Text>
-          <Text style={styles.dateText}>{formattedDate}</Text>
+        {/* Status Section */}
+        <View style={styles.statusSection}>
+          <View style={styles.statusHeader}>
+            <Text style={styles.statusTitle}>Today's Status</Text>
+            <Text style={styles.dateText}>{formattedDate}</Text>
+          </View>
+
+          {/* Status Cards Row 1 */}
+          <View style={styles.statusRow}>
+            <StatusCard
+              title={
+                todayCheckIn ? formatTime(todayCheckIn.checkInTime) : "Not Yet"
+              }
+              subtitle="Checked In"
+              icon="login"
+              iconColor={colors.green}
+              backgroundColor="#E6F7F1"
+              textColor={colors.green}
+            />
+            <StatusCard
+              title={
+                todayCheckOut
+                  ? formatTime(todayCheckOut.checkOutTime)
+                  : "Not Yet"
+              }
+              subtitle="Checked Out"
+              icon="logout"
+              iconColor="#E74C3C"
+              backgroundColor="#FDEDEC"
+              textColor="#E74C3C"
+            />
+          </View>
+
+          {/* Status Cards Row 2 */}
+          <View style={styles.statusRow}>
+            <StatusCard
+              title={`D ${hourlyRate.toFixed(1)}`}
+              subtitle="Per Hour Rate"
+              icon="cash-multiple"
+              iconColor="#7F8C8D"
+              backgroundColor="#F8F9F9"
+              textColor="#7F8C8D"
+            />
+            <StatusCard
+              title={`D ${
+                todayCheckIn && todayCheckOut ? calculateEarnings() : "0.00"
+              }`}
+              subtitle="Today's Earning"
+              icon="cash"
+              iconColor="#7F8C8D"
+              backgroundColor="#F8F9F9"
+              textColor="#7F8C8D"
+            />
+          </View>
         </View>
 
-        {/* Status Cards Row 1 */}
-        <View style={styles.statusRow}>
-          <StatusCard
-            title={todayCheckIn ? formatTime(todayCheckIn.checkInTime) : "Not Yet"}
-            subtitle="Checked In"
-            icon="login"
-            iconColor={colors.green}
-            backgroundColor="#E6F7F1"
-            textColor={colors.green}
-          />
-          <StatusCard
-            title={todayCheckOut ? formatTime(todayCheckOut.checkOutTime) : "Not Yet"}
-            subtitle="Checked Out"
-            icon="logout"
-            iconColor="#E74C3C"
-            backgroundColor="#FDEDEC"
-            textColor="#E74C3C"
-          />
-        </View>
-
-        {/* Status Cards Row 2 */}
-        <View style={styles.statusRow}>
-          <StatusCard
-            title={`D ${hourlyRate.toFixed(1)}`}
-            subtitle="Per Hour Rate"
-            icon="cash-multiple"
-            iconColor="#7F8C8D"
-            backgroundColor="#F8F9F9"
-            textColor="#7F8C8D"
-          />
-          <StatusCard
-            title={`D ${todayCheckIn && todayCheckOut ? calculateEarnings() : "0.00"}`}
-            subtitle="Today's Earning"
-            icon="cash"
-            iconColor="#7F8C8D"
-            backgroundColor="#F8F9F9"
-            textColor="#7F8C8D"
-          />
-        </View>
-      </View>
-
-      {/* Attendance Section */}
-      <View style={styles.attendanceSection}>
-        <View style={styles.attendanceHeader}>
-          <Text style={styles.attendanceTitle}>Your Attendances</Text>
-          <TouchableOpacity>
-            <Text style={styles.seeMoreText}>See More</Text>
-          </TouchableOpacity>
-        </View>
-
-        {error ? (
-          <View style={styles.errorContainer}>
-            <MaterialCommunityIcons name="alert-circle" size={40} color="#E74C3C" />
-            <Text style={styles.errorText}>{error}</Text>
-            <TouchableOpacity
-              style={styles.retryButton}
-              onPress={fetchData}
-            >
-              <Text style={styles.retryButtonText}>Retry</Text>
+        {/* Attendance Section */}
+        <View style={styles.attendanceSection}>
+          <View style={styles.attendanceHeader}>
+            <Text style={styles.attendanceTitle}>Your Attendances</Text>
+            <TouchableOpacity>
+              <Text style={styles.seeMoreText}>See More</Text>
             </TouchableOpacity>
           </View>
-        ) : (
-          <FlatList
-            data={attendanceData}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item }) => <AttendanceItem item={item} />}
-            ListEmptyComponent={EmptyAttendanceView}
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={styles.attendanceList}
-            refreshControl={
-              <RefreshControl
-                refreshing={refreshing}
-                onRefresh={onRefresh}
-                colors={[colors.green]}
+
+          {error ? (
+            <View style={styles.errorContainer}>
+              <MaterialCommunityIcons
+                name="alert-circle"
+                size={40}
+                color="#E74C3C"
               />
-            }
-          />
-        )}
-      </View>
-    </SafeAreaView>
+              <Text style={styles.errorText}>{error}</Text>
+              <TouchableOpacity style={styles.retryButton} onPress={fetchData}>
+                <Text style={styles.retryButtonText}>Retry</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <FlatList
+              data={attendanceData}
+              keyExtractor={(item) => item.id}
+              renderItem={({ item }) => <AttendanceItem item={item} />}
+              ListEmptyComponent={EmptyAttendanceView}
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={styles.attendanceList}
+              refreshControl={
+                <RefreshControl
+                  refreshing={refreshing}
+                  onRefresh={onRefresh}
+                  colors={[colors.green]}
+                />
+              }
+            />
+          )}
+        </View>
+      </SafeAreaView>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
+  androidSafeArea: {
+    flex: 1,
+    backgroundColor: "#FFFFFF",
+    paddingTop: Platform.OS === "android" ? 30 : 0,
+  },
   container: {
     flex: 1,
     backgroundColor: "#FFFFFF",

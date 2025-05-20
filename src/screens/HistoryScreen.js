@@ -11,6 +11,7 @@ import {
   Image,
   SafeAreaView,
   RefreshControl,
+  Platform,
 } from "react-native";
 import { collection, query, where, getDocs } from "firebase/firestore";
 import { auth, firestoreDb } from "../config/firebaseConfig";
@@ -25,6 +26,7 @@ import {
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import ProfileHeader from "../components/ProfileHeader";
 import EarningsCard from "../components/EarningsCard";
+import { StatusBar } from "expo-status-bar";
 
 const HistoryScreen = () => {
   const [activeTab, setActiveTab] = useState("attendance"); // 'attendance' or 'earnings'
@@ -374,179 +376,188 @@ const HistoryScreen = () => {
   );
 
   return (
-    <SafeAreaView style={styles.container}>
-      {/* Profile Header */}
-      <ProfileHeader />
-      <View style={styles.divider} />
+    <View style={styles.androidSafeArea}>
+      <SafeAreaView style={styles.container}>
+        {/* Profile Header */}
+        <ProfileHeader />
+        <View style={styles.divider} />
 
-      {/* Tab Selector */}
-      <View style={styles.tabSelector}>
-        <TouchableOpacity
-          style={[
-            styles.tabButton,
-            activeTab === "attendance" && styles.activeTabButton,
-          ]}
-          onPress={() => setActiveTab("attendance")}
-        >
-          <Text
+        {/* Tab Selector */}
+        <View style={styles.tabSelector}>
+          <TouchableOpacity
             style={[
-              styles.tabButtonText,
-              activeTab === "attendance" && styles.activeTabButtonText,
+              styles.tabButton,
+              activeTab === "attendance" && styles.activeTabButton,
             ]}
+            onPress={() => setActiveTab("attendance")}
           >
-            Attendance
-          </Text>
-        </TouchableOpacity>
+            <Text
+              style={[
+                styles.tabButtonText,
+                activeTab === "attendance" && styles.activeTabButtonText,
+              ]}
+            >
+              Attendance
+            </Text>
+          </TouchableOpacity>
 
-        <TouchableOpacity
-          style={[
-            styles.tabButton,
-            activeTab === "earnings" && styles.activeTabButton,
-          ]}
-          onPress={() => setActiveTab("earnings")}
-        >
-          <Text
+          <TouchableOpacity
             style={[
-              styles.tabButtonText,
-              activeTab === "earnings" && styles.activeTabButtonText,
+              styles.tabButton,
+              activeTab === "earnings" && styles.activeTabButton,
             ]}
+            onPress={() => setActiveTab("earnings")}
           >
-            Earnings
-          </Text>
-        </TouchableOpacity>
-      </View>
+            <Text
+              style={[
+                styles.tabButtonText,
+                activeTab === "earnings" && styles.activeTabButtonText,
+              ]}
+            >
+              Earnings
+            </Text>
+          </TouchableOpacity>
+        </View>
 
-      {/* Attendance Tab Content */}
-      {activeTab === "attendance" ? (
-        <>
-          <View style={styles.historyHeader}>
-            <Text style={styles.historyTitle}>Attendance History</Text>
-            <TouchableOpacity style={styles.filterButton}>
-              <Text style={styles.filterText}>{selectedMonth}</Text>
-              <MaterialCommunityIcons
-                name="chevron-down"
-                size={20}
-                color="#000"
-              />
-            </TouchableOpacity>
-          </View>
-
-          {loading && !refreshing ? (
-            <View style={styles.loadingContainer}>
-              <ActivityIndicator size="large" color={colors.green} />
-              <Text style={styles.loadingText}>
-                Loading attendance history...
-              </Text>
-            </View>
-          ) : error ? (
-            renderError()
-          ) : (
-            <FlatList
-              data={attendanceHistory}
-              renderItem={renderAttendanceItem}
-              keyExtractor={(item) => item.id}
-              contentContainerStyle={styles.listContainer}
-              ListEmptyComponent={renderEmptyList}
-              refreshControl={
-                <RefreshControl
-                  refreshing={refreshing}
-                  onRefresh={onRefresh}
-                  colors={[colors.green]}
-                />
-              }
-            />
-          )}
-        </>
-      ) : (
-        /* Earnings Tab Content */
-        <>
-          {/* Earnings Summary Cards */}
-          <View style={styles.earningsCards}>
-            <View style={styles.earningsCardRow}>
-              <EarningsCard
-                value={`D ${earningsSummary.hourlyRate}`}
-                label="Per Hour Rate"
-                iconName="cash-multiple"
-              />
-
-              <EarningsCard
-                value={`${earningsSummary.currentWorkedHours} hrs`}
-                label="Hours This Week"
-                iconName="clock-outline"
-              />
-            </View>
-
-            <View style={styles.earningsCardRow}>
-              <EarningsCard
-                value={`D ${earningsSummary.overtimeEarnings}`}
-                label="Overtime Earnings"
-                iconName="cash-plus"
-              />
-              <EarningsCard
-                value={`D ${earningsSummary.totalEarningsThisWeek}`}
-                label="Weekly Earnings"
-                iconName="calendar-week"
-              />
-            </View>
-            <View style={styles.totalEarningsCard}>
-              <View style={styles.totalEarningsContent}>
-                <View>
-                  <Text style={styles.totalEarningsLabel}>Total Earnings</Text>
-                  <Text style={styles.totalEarningsValue}>
-                    D {earningsSummary.totalEarningsThisWeek}
-                  </Text>
-                </View>
+        {/* Attendance Tab Content */}
+        {activeTab === "attendance" ? (
+          <>
+            <View style={styles.historyHeader}>
+              <Text style={styles.historyTitle}>Attendance History</Text>
+              <TouchableOpacity style={styles.filterButton}>
+                <Text style={styles.filterText}>{selectedMonth}</Text>
                 <MaterialCommunityIcons
-                  name="wallet"
-                  size={36}
-                  color={colors.green}
+                  name="chevron-down"
+                  size={20}
+                  color="#000"
+                />
+              </TouchableOpacity>
+            </View>
+
+            {loading && !refreshing ? (
+              <View style={styles.loadingContainer}>
+                <ActivityIndicator size="large" color={colors.green} />
+                <Text style={styles.loadingText}>
+                  Loading attendance history...
+                </Text>
+              </View>
+            ) : error ? (
+              renderError()
+            ) : (
+              <FlatList
+                data={attendanceHistory}
+                renderItem={renderAttendanceItem}
+                keyExtractor={(item) => item.id}
+                contentContainerStyle={styles.listContainer}
+                ListEmptyComponent={renderEmptyList}
+                refreshControl={
+                  <RefreshControl
+                    refreshing={refreshing}
+                    onRefresh={onRefresh}
+                    colors={[colors.green]}
+                  />
+                }
+              />
+            )}
+          </>
+        ) : (
+          /* Earnings Tab Content */
+          <>
+            {/* Earnings Summary Cards */}
+            <View style={styles.earningsCards}>
+              <View style={styles.earningsCardRow}>
+                <EarningsCard
+                  value={`D ${earningsSummary.hourlyRate}`}
+                  label="Per Hour Rate"
+                  iconName="cash-multiple"
+                />
+
+                <EarningsCard
+                  value={`${earningsSummary.currentWorkedHours} hrs`}
+                  label="Hours This Week"
+                  iconName="clock-outline"
                 />
               </View>
-            </View>
-          </View>
 
-          <View style={styles.historyHeader}>
-            <Text style={styles.historyTitle}>Earnings History</Text>
-            <TouchableOpacity style={styles.filterButton}>
-              <Text style={styles.filterText}>{selectedTimeframe}</Text>
-              <MaterialCommunityIcons
-                name="chevron-down"
-                size={20}
-                color="#000"
-              />
-            </TouchableOpacity>
-          </View>
-
-          {loading && !refreshing ? (
-            <View style={styles.loadingContainer}>
-              <ActivityIndicator size="large" color={colors.green} />
-              <Text style={styles.loadingText}>
-                Loading earnings history...
-              </Text>
-            </View>
-          ) : (
-            <FlatList
-              data={earningsHistory}
-              renderItem={renderEarningsItem}
-              keyExtractor={(item) => item.id}
-              contentContainerStyle={styles.listContainer}
-              ListEmptyComponent={renderEmptyList}
-              refreshControl={
-                <RefreshControl
-                  refreshing={refreshing}
-                  onRefresh={onRefresh}
-                  colors={[colors.green]}
+              <View style={styles.earningsCardRow}>
+                <EarningsCard
+                  value={`D ${earningsSummary.overtimeEarnings}`}
+                  label="Overtime Earnings"
+                  iconName="cash-plus"
                 />
-              }
-            />
-          )}
-        </>
-      )}
-    </SafeAreaView>
+                <EarningsCard
+                  value={`D ${earningsSummary.totalEarningsThisWeek}`}
+                  label="Weekly Earnings"
+                  iconName="calendar-week"
+                />
+              </View>
+              <View style={styles.totalEarningsCard}>
+                <View style={styles.totalEarningsContent}>
+                  <View>
+                    <Text style={styles.totalEarningsLabel}>
+                      Total Earnings
+                    </Text>
+                    <Text style={styles.totalEarningsValue}>
+                      D {earningsSummary.totalEarningsThisWeek}
+                    </Text>
+                  </View>
+                  <MaterialCommunityIcons
+                    name="wallet"
+                    size={36}
+                    color={colors.green}
+                  />
+                </View>
+              </View>
+            </View>
+
+            <View style={styles.historyHeader}>
+              <Text style={styles.historyTitle}>Earnings History</Text>
+              <TouchableOpacity style={styles.filterButton}>
+                <Text style={styles.filterText}>{selectedTimeframe}</Text>
+                <MaterialCommunityIcons
+                  name="chevron-down"
+                  size={20}
+                  color="#000"
+                />
+              </TouchableOpacity>
+            </View>
+
+            {loading && !refreshing ? (
+              <View style={styles.loadingContainer}>
+                <ActivityIndicator size="large" color={colors.green} />
+                <Text style={styles.loadingText}>
+                  Loading earnings history...
+                </Text>
+              </View>
+            ) : (
+              <FlatList
+                data={earningsHistory}
+                renderItem={renderEarningsItem}
+                keyExtractor={(item) => item.id}
+                contentContainerStyle={styles.listContainer}
+                ListEmptyComponent={renderEmptyList}
+                refreshControl={
+                  <RefreshControl
+                    refreshing={refreshing}
+                    onRefresh={onRefresh}
+                    colors={[colors.green]}
+                  />
+                }
+              />
+            )}
+          </>
+        )}
+      </SafeAreaView>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
+  androidSafeArea: {
+    flex: 1,
+    backgroundColor: "#FFFFFF",
+    paddingTop: Platform.OS === "android" ? 30 : 0,
+  },
   container: {
     flex: 1,
     backgroundColor: "#f5f5f5",

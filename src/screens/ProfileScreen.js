@@ -11,20 +11,24 @@ import {
   SafeAreaView,
   Alert,
   ActivityIndicator,
+  Platform,
 } from "react-native";
 import { auth, firestoreDb } from "../config/firebaseConfig";
 import { signOut } from "firebase/auth";
-import { doc, getDoc, updateDoc } from "firebase/firestore";
+import { doc, getDoc, updateDoc, collection } from "firebase/firestore";
 import { colors } from "../constants/colors";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
 import * as ImagePicker from "expo-image-picker";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { useNavigation } from "@react-navigation/native";
 
 const ProfileScreen = () => {
+  const navigation = useNavigation();
   const [userData, setUserData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
+  const [userCollection, setUserCollection] = useState(null);
 
   useEffect(() => {
     fetchUserData();
@@ -35,11 +39,22 @@ const ProfileScreen = () => {
       const currentUser = auth.currentUser;
       if (!currentUser) return;
 
-      const userRef = doc(firestoreDb, "employees", currentUser.uid);
-      const userSnap = await getDoc(userRef);
+      // Check if user exists in 'employees' collection
+      const employeeRef = doc(firestoreDb, "employees", currentUser.uid);
+      const employeeSnap = await getDoc(employeeRef);
 
-      if (userSnap.exists()) {
-        setUserData(userSnap.data());
+      if (employeeSnap.exists()) {
+        setUserData(employeeSnap.data());
+        setUserCollection("employees");
+      } else {
+        // If not in 'employees', check 'supervisors' collection
+        const supervisorRef = doc(firestoreDb, "supervisors", currentUser.uid);
+        const supervisorSnap = await getDoc(supervisorRef);
+
+        if (supervisorSnap.exists()) {
+          setUserData(supervisorSnap.data());
+          setUserCollection("supervisors");
+        }
       }
     } catch (error) {
       console.error("Error fetching user data:", error);
@@ -90,6 +105,14 @@ const ProfileScreen = () => {
 
   const uploadImage = async (uri) => {
     try {
+      if (!userCollection) {
+        Alert.alert(
+          "Error",
+          "User collection not determined. Please try again later."
+        );
+        return;
+      }
+
       setUploading(true);
       const currentUser = auth.currentUser;
       if (!currentUser) {
@@ -113,8 +136,8 @@ const ProfileScreen = () => {
       // Get the download URL
       const downloadURL = await getDownloadURL(fileRef);
 
-      // Update Firestore with the new image URL
-      const userRef = doc(firestoreDb, "employees", currentUser.uid);
+      // Update Firestore with the new image URL using the correct collection
+      const userRef = doc(firestoreDb, userCollection, currentUser.uid);
       await updateDoc(userRef, {
         photoURL: downloadURL,
       });
@@ -152,9 +175,33 @@ const ProfileScreen = () => {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView
+      style={[
+        styles.container,
+        { paddingTop: Platform.OS === "android" ? 20 : 0 },
+      ]}
+    >
       <StatusBar barStyle="dark-content" />
+      {userCollection === "supervisors" && (
+        <View style={{marginLeft:10}}>
+          <MaterialCommunityIcons
+            name="arrow-left"
+            size={30}
+            color={colors.primary}
+            onPress={() => navigation.goBack()}
+          />
+        </View>
+      )}
       <ScrollView contentContainerStyle={styles.scrollContent}>
+        {/* User Type Badge */}
+        {userCollection && (
+          <View style={styles.userTypeBadge}>
+            <Text style={styles.userTypeText}>
+              {userCollection === "supervisors" ? "Supervisor" : "Employee"}
+            </Text>
+          </View>
+        )}
+
         {/* Profile Image */}
         <View style={styles.profileImageContainer}>
           <TouchableOpacity
@@ -250,20 +297,10 @@ const ProfileScreen = () => {
             <Text style={styles.infoLabel}>Phone</Text>
             <Text style={styles.infoValue}>{userData.phoneNumber}</Text>
           </View>
-
-          <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Password</Text>
-            <View style={styles.passwordContainer}>
-              <Text style={styles.infoValue}>************</Text>
-              <TouchableOpacity>
-                <MaterialCommunityIcons name="eye" size={20} color="#666" />
-              </TouchableOpacity>
-            </View>
-          </View>
         </View>
       </ScrollView>
-      <TouchableOpacity style={styles.logoutButton}>
-        <Text style={{color:"white"}}>Logout</Text>
+      <TouchableOpacity style={styles.logoutButton} onPress={handleSignOut}>
+        <Text style={{ color: "white" }}>Logout</Text>
       </TouchableOpacity>
     </SafeAreaView>
   );
@@ -292,6 +329,19 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     padding: 20,
+  },
+  userTypeBadge: {
+    alignSelf: "center",
+    marginTop: 15,
+    paddingHorizontal: 16,
+    paddingVertical: 5,
+    backgroundColor: colors.primary,
+    borderRadius: 20,
+  },
+  userTypeText: {
+    color: "#fff",
+    fontFamily: "PublicSans-Medium",
+    fontSize: 14,
   },
   profileImageContainer: {
     alignItems: "center",
@@ -377,13 +427,12 @@ const styles = StyleSheet.create({
   logoutButton: {
     backgroundColor: "#E74C3C",
     marginHorizontal: 16,
-    marginVertical:32,
+    marginVertical: 32,
     padding: 15,
     borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
   },
-
 });
 
 export default ProfileScreen;

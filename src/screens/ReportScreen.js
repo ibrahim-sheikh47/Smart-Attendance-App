@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   ScrollView,
+  Platform,
 } from "react-native";
 import React, { useState, useEffect } from "react";
 import ProfileHeader from "../components/ProfileHeader";
@@ -26,6 +27,7 @@ import {
   isToday,
 } from "date-fns";
 import { colors } from "../constants/colors";
+import { StatusBar } from "expo-status-bar";
 
 const ReportScreen = () => {
   const [selectedMonth, setSelectedMonth] = useState(new Date());
@@ -338,6 +340,7 @@ const ReportScreen = () => {
   };
 
   return (
+    <View style={styles.androidSafeArea}>
     <SafeAreaView style={styles.container}>
       {/* Profile Header */}
       <ProfileHeader />
@@ -449,12 +452,18 @@ const ReportScreen = () => {
         </View>
       </ScrollView>
     </SafeAreaView>
+    </View>
   );
 };
 
 export default ReportScreen;
 
 const styles = StyleSheet.create({
+    androidSafeArea: {
+    flex: 1,
+    backgroundColor: "#FFFFFF",
+    paddingTop: Platform.OS === "android" ? 30 : 0,
+  },
   container: {
     flex: 1,
     backgroundColor: "#f5f5f5",

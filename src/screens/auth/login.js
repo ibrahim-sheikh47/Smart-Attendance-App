@@ -1,6 +1,6 @@
-"use client";
+"use client"
 
-import { useState } from "react";
+import { useState } from "react"
 import {
   StyleSheet,
   Text,
@@ -14,79 +14,133 @@ import {
   TouchableWithoutFeedback,
   Keyboard,
   ActivityIndicator,
-} from "react-native";
-import { Feather } from "@expo/vector-icons";
-import { colors } from "../../constants/colors";
-import { useNavigation } from "@react-navigation/native";
-import { signInWithEmailAndPassword } from "firebase/auth";
-import { auth } from "../../config/firebaseConfig";
-import { doc, getDoc } from "firebase/firestore";
-import { firestoreDb } from "../../config/firebaseConfig"; // make sure you export Firestore as `db`
-
+  Alert,
+} from "react-native"
+import { Feather } from "@expo/vector-icons"
+import { colors } from "../../constants/colors"
+import { useNavigation } from "@react-navigation/native"
+import { signInWithEmailAndPassword } from "firebase/auth"
+import { auth } from "../../config/firebaseConfig"
+import { doc, getDoc } from "firebase/firestore"
+import { firestoreDb } from "../../config/firebaseConfig"
 
 const SignIn = () => {
-  const navigation = useNavigation();
-  const [email, setEmail] = useState("testinguser@gmail.com");
-  const [password, setPassword] = useState("123123123");
-  const [passwordVisible, setPasswordVisible] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const navigation = useNavigation()
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [passwordVisible, setPasswordVisible] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState(null)
 
   const togglePasswordVisibility = () => {
-    setPasswordVisible(!passwordVisible);
-  };
-
-const handleSignIn = async () => {
-  setLoading(true);
-  setError(null);
-  try {
-    // Step 1: Sign in with Firebase Auth
-    const userCredential = await signInWithEmailAndPassword(auth, email, password);
-    const user = userCredential.user;
-
-    // Step 2: Check if user exists in 'employees' collection
-    const employeeRef = doc(firestoreDb, "employees", user.uid);
-    const employeeSnap = await getDoc(employeeRef);
-
-    if (employeeSnap.exists()) {
-      // ✅ Employee exists — allow login
-      alert("Login successful!");
-      navigation.navigate("TabNavigator");
-    } else {
-      // ❌ Not an employee — sign out and show error
-      await auth.signOut();
-      setError("Access denied. You are not an employee.");
-    }
-  } catch (err) {
-    console.error("Login Error:", err.message);
-    setError("Invalid email or password.");
-  } finally {
-    setLoading(false);
+    setPasswordVisible(!passwordVisible)
   }
-};
 
+  const handleSignIn = async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      // Step 1: Sign in with Firebase Auth
+      const userCredential = await signInWithEmailAndPassword(auth, email, password)
+      const user = userCredential.user
+
+      // Step 2: Check if user exists in 'employees' collection
+      const employeeRef = doc(firestoreDb, "employees", user.uid)
+      const employeeSnap = await getDoc(employeeRef)
+
+      if (employeeSnap.exists()) {
+        // Employee exists — check password status
+        const employeeData = employeeSnap.data()
+
+        // If password hasn't been changed (isPasswordSet is false)
+        if (!employeeData.isPasswordSet) {
+          Alert.alert(
+            "Security Alert",
+            "You're using the default password. For security reasons, please change your password immediately.",
+            [
+              {
+                text: "Change Now",
+                onPress: () => navigation.navigate("ChangePassword", { userId: user.uid }),
+              },
+              {
+                text: "Later",
+                style: "cancel",
+                onPress: () => navigation.navigate("TabNavigator"),
+              },
+            ],
+          )
+        } else {
+          // Password has been changed, proceed to dashboard
+          navigation.navigate("TabNavigator")
+        }
+        return // Exit the function after handling employee login
+      }
+
+      // Step 3: If not an employee, check if user exists in 'supervisors' collection
+      const supervisorRef = doc(firestoreDb, "supervisors", user.uid)
+      const supervisorSnap = await getDoc(supervisorRef)
+
+      if (supervisorSnap.exists()) {
+        // Supervisor exists — check password status
+        const supervisorData = supervisorSnap.data()
+
+        // If password hasn't been changed (isPasswordSet is false)
+        if (!supervisorData.isPasswordSet) {
+          Alert.alert(
+            "Security Alert",
+            "You're using the default password. For security reasons, please change your password immediately.",
+            [
+              {
+                text: "Change Now",
+                onPress: () =>
+                  navigation.navigate("ChangePassword", {
+                    userId: user.uid,
+                    userType: "supervisor",
+                  }),
+              },
+              {
+                text: "Later",
+                style: "cancel",
+                onPress: () => navigation.navigate("SupervisorTabNavigator"),
+              },
+            ],
+          )
+        } else {
+          // Password has been changed, proceed to supervisor dashboard
+          navigation.navigate("SupervisorTabNavigator")
+        }
+        return // Exit the function after handling supervisor login
+      }
+
+      // If user is neither an employee nor a supervisor
+      await auth.signOut()
+      setError("Access denied. Your account is not authorized.")
+    } catch (err) {
+      console.error("Login Error:", err.message)
+      setError("Invalid email or password.")
+    } finally {
+      setLoading(false)
+    }
+  }
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      style={styles.container}
-    >
+    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.container}>
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <ScrollView contentContainerStyle={styles.scrollContainer}>
-          <View style={styles.headerContainer}>
-            <Text style={styles.welcomeText}>Welcome Back!</Text>
-          </View>
+
 
           <View style={styles.illustrationContainer}>
             <Image
-              source={require("../../assets/login-illustration.png")}
+              source={require("../../assets/HocLogo.png")}
               style={styles.illustration}
               resizeMode="contain"
             />
           </View>
 
           <View style={styles.formContainer}>
-            <Text style={styles.loginTitle}>Login to your Account</Text>
+               <View style={styles.headerContainer}>
+            <Text style={styles.welcomeText}>KMC DAILY PAY</Text>
+          </View>
 
             <View style={styles.inputGroup}>
               <Text style={styles.inputLabel}>Registered Email</Text>
@@ -113,28 +167,16 @@ const handleSignIn = async () => {
                   secureTextEntry={!passwordVisible}
                   autoCapitalize="none"
                 />
-                <TouchableOpacity
-                  style={styles.eyeIcon}
-                  onPress={togglePasswordVisibility}
-                >
-                  <Feather
-                    name={passwordVisible ? "eye" : "eye-off"}
-                    size={24}
-                    color="#BBBBBB"
-                  />
+                <TouchableOpacity style={styles.eyeIcon} onPress={togglePasswordVisibility}>
+                  <Feather name={passwordVisible ? "eye" : "eye-off"} size={24} color="#BBBBBB" />
                 </TouchableOpacity>
               </View>
             </View>
 
-            {error && (
-              <Text style={styles.errorText}>{error}</Text>
-            )}
+            {error && <Text style={styles.errorText}>{error}</Text>}
 
             <TouchableOpacity
-              style={[
-                styles.signInButton,
-                (!(email && password) || loading) && { opacity: 0.5 },
-              ]}
+              style={[styles.signInButton, (!(email && password) || loading) && { opacity: 0.5 }]}
               disabled={!(email && password) || loading}
               onPress={handleSignIn}
             >
@@ -146,14 +188,17 @@ const handleSignIn = async () => {
             </TouchableOpacity>
           </View>
 
-          <TouchableOpacity style={styles.forgotPasswordContainer}>
+          <TouchableOpacity
+            style={styles.forgotPasswordContainer}
+            onPress={() => navigation.navigate("ForgotPassword")}
+          >
             <Text style={styles.forgotPasswordText}>Forgot Your Password?</Text>
           </TouchableOpacity>
         </ScrollView>
       </TouchableWithoutFeedback>
     </KeyboardAvoidingView>
-  );
-};
+  )
+}
 
 const styles = StyleSheet.create({
   container: {
@@ -165,7 +210,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   headerContainer: {
-    marginTop: 60,
+    marginTop: 20,
     alignItems: "center",
   },
   welcomeText: {
@@ -173,22 +218,21 @@ const styles = StyleSheet.create({
     fontFamily: "PublicSans-Bold",
     color: colors.green,
     textAlign: "center",
+    marginBottom:35
   },
   illustrationContainer: {
     alignItems: "center",
-    marginVertical: 30,
+    marginTop: 30,
   },
   illustration: {
     width: 300,
     height: 200,
-  },
-  formContainer: {
-    marginTop: 10,
+    marginTop: 30,
   },
   loginTitle: {
     fontSize: 24,
     fontFamily: "PublicSans-SemiBold",
-    marginBottom: 30,
+    marginBottom: 20,
     textAlign: "center",
   },
   inputGroup: {
@@ -254,6 +298,6 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     fontSize: 14,
   },
-});
+})
 
-export default SignIn;
+export default SignIn

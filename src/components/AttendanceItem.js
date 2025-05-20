@@ -1,13 +1,18 @@
-import { StyleSheet, View, Text } from "react-native"
-import { MaterialCommunityIcons } from "@expo/vector-icons"
-import { colors } from "../constants/colors"
+import { StyleSheet, View, Text } from "react-native";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { colors } from "../constants/colors";
 
 const AttendanceItem = ({ item }) => {
-  const isCheckIn = item.type === "in"
+  const isCheckIn = item.type === "in";
 
   return (
     <View style={styles.container}>
-      <View style={[styles.iconContainer, { backgroundColor: isCheckIn ? "#E6F7F1" : "#FDEDEC" }]}>
+      <View
+        style={[
+          styles.iconContainer,
+          { backgroundColor: isCheckIn ? "#E6F7F1" : "#FDEDEC" },
+        ]}
+      >
         <MaterialCommunityIcons
           name={isCheckIn ? "login" : "logout"}
           size={24}
@@ -16,19 +21,26 @@ const AttendanceItem = ({ item }) => {
       </View>
 
       <View style={styles.detailsContainer}>
-        <Text style={styles.typeText}>{isCheckIn ? "Checked In" : "Checked Out"}</Text>
+        <Text style={styles.typeText}>
+          {isCheckIn ? "Checked In" : "Checked Out"}
+        </Text>
         <Text style={styles.dateText}>{item.date}</Text>
       </View>
 
       <View style={styles.timeContainer}>
         <Text style={styles.timeText}>{item.time}</Text>
-        {/* <Text style={[styles.statusText, { color: item.status.includes("Early") ? "#E74C3C" : "#E74C3C" }]}>
+        {/* <Text
+          style={[
+            styles.statusText,
+            { color: item.status.includes("Early") ? "#E74C3C" : "#E74C3C" },
+          ]}
+        >
           {item.status}
         </Text> */}
       </View>
     </View>
-  )
-}
+  );
+};
 
 const styles = StyleSheet.create({
   container: {
@@ -73,6 +85,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: "PublicSans-Regular",
   },
-})
+});
 
-export default AttendanceItem
+export default AttendanceItem;

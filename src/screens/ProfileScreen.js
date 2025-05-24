@@ -70,6 +70,7 @@ const ProfileScreen = () => {
     } catch (error) {
       Alert.alert("Error", "Failed to sign out. Please try again.");
     }
+    navigation.navigate("Signin");
   };
 
   const pickImage = async () => {

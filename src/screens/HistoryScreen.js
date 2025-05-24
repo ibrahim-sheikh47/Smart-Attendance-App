@@ -8,7 +8,6 @@ import {
   FlatList,
   ActivityIndicator,
   TouchableOpacity,
-  Image,
   SafeAreaView,
   RefreshControl,
   Platform,
@@ -26,10 +25,9 @@ import {
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import ProfileHeader from "../components/ProfileHeader";
 import EarningsCard from "../components/EarningsCard";
-import { StatusBar } from "expo-status-bar";
 
 const HistoryScreen = () => {
-  const [activeTab, setActiveTab] = useState("attendance"); // 'attendance' or 'earnings'
+  const [activeTab, setActiveTab] = useState("attendance");
   const [attendanceHistory, setAttendanceHistory] = useState([]);
   const [earningsHistory, setEarningsHistory] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -39,7 +37,6 @@ const HistoryScreen = () => {
   const [selectedMonth, setSelectedMonth] = useState("Feb");
   const [selectedTimeframe, setSelectedTimeframe] = useState("Daily");
 
-  // Earnings summary data - will be calculated dynamically
   const [earningsSummary, setEarningsSummary] = useState({
     hourlyRate: 0,
     todaysEarning: 0,
@@ -151,23 +148,18 @@ const HistoryScreen = () => {
             checkIns[dateKey].checkOutTime = format(checkOutTime, "HH:mm");
             checkIns[dateKey].checkOutTimestamp = checkOutTime;
 
-            // Calculate if on time based on check-in and check-out times
             const isOnTime = !checkIns[dateKey].isLate && !data.isEarly;
             checkIns[dateKey].status = isOnTime ? "On Time" : "Late";
           }
         }
       });
 
-      // Convert to array and sort by date (newest first)
       const combinedHistory = Object.values(checkIns)
-        .filter((item) => item.checkInTime && item.checkOutTime) // Only include complete records
+        .filter((item) => item.checkInTime && item.checkOutTime)
         .sort((a, b) => b.timestamp - a.timestamp);
 
       setAttendanceHistory(combinedHistory);
-
-      // Calculate earnings based on attendance history
       calculateEarnings(combinedHistory);
-
       setError(null);
     } catch (error) {
       console.error("Error fetching attendance history:", error);
@@ -182,21 +174,21 @@ const HistoryScreen = () => {
     if (!userProfile || !attendanceRecords.length) return;
 
     const hourlyRate = userProfile.hourlyRate || 0;
-    const overtimeRate = userProfile.overtimeRate || 1.5; // Default to 1.5x if not specified
-    const weeklyWorkingHours = userProfile.workingHours || 40; // Weekly working hours
-    const standardDailyHours = weeklyWorkingHours / 5; // Simple approximation for daily hours
+    // FIXED: Check if overtimeRate is meant to be the actual overtime hourly rate
+    // or a multiplier. Based on your issue, it seems like 12 is the actual overtime rate
+    const overtimeRate = userProfile.overtimeRate || 0;
+    const weeklyWorkingHours = userProfile.workingHours || 40;
+    const standardDailyHours = 8;
 
     let totalEarnings = 0;
     let totalOvertimeEarnings = 0;
     let todaysEarning = 0;
     let currentWeekHours = 0;
 
-    // Get current week date range
     const now = new Date();
-    const weekStart = startOfWeek(now, { weekStartsOn: 1 }); // Week starts on Monday
+    const weekStart = startOfWeek(now, { weekStartsOn: 1 });
     const weekEnd = endOfWeek(now, { weekStartsOn: 1 });
 
-    // Weekly earnings calculation
     let weeklyEarnings = 0;
 
     const earningsData = attendanceRecords.map((record) => {
@@ -204,29 +196,29 @@ const HistoryScreen = () => {
       const checkOutTime = record.checkOutTimestamp;
       const recordDate = new Date(checkInTime);
 
-      // Calculate hours worked (including partial hours)
       const totalMinutes = differenceInMinutes(checkOutTime, checkInTime);
       const hoursWorked = totalMinutes / 60;
 
-      // Calculate overtime hours (based on daily standard)
       const overtimeHours = Math.max(0, hoursWorked - standardDailyHours);
       const regularHours = Math.min(standardDailyHours, hoursWorked);
 
-      // Calculate earnings
       const regularEarnings = regularHours * hourlyRate;
-      const overtimeEarnings = overtimeHours * (hourlyRate * overtimeRate);
+
+      // FIXED: Use the overtime rate directly instead of multiplying by hourly rate
+      // If overtimeRate is meant to be a multiplier (like 1.5), then use:
+      // const overtimeEarnings = overtimeHours * (hourlyRate * overtimeRate);
+      // But based on your issue, it seems like overtimeRate is the actual hourly rate for overtime
+      const overtimeEarnings = overtimeHours * overtimeRate;
+
       const totalDailyEarnings = regularEarnings + overtimeEarnings;
 
-      // Add to totals
       totalEarnings += totalDailyEarnings;
       totalOvertimeEarnings += overtimeEarnings;
 
-      // Check if this is today's record
       if (isToday(recordDate)) {
         todaysEarning = totalDailyEarnings;
       }
 
-      // Check if record is from current week
       if (recordDate >= weekStart && recordDate <= weekEnd) {
         weeklyEarnings += totalDailyEarnings;
         currentWeekHours += hoursWorked;
@@ -245,7 +237,6 @@ const HistoryScreen = () => {
       };
     });
 
-    // Update earnings summary
     setEarningsSummary({
       hourlyRate: hourlyRate,
       todaysEarning: todaysEarning.toFixed(1),
@@ -255,7 +246,6 @@ const HistoryScreen = () => {
       currentWorkedHours: currentWeekHours.toFixed(1),
     });
 
-    // Update earnings history
     setEarningsHistory(earningsData);
   };
 
@@ -270,12 +260,6 @@ const HistoryScreen = () => {
         <MaterialCommunityIcons name="clock-outline" size={20} color="#555" />
         <Text style={styles.dateText}>{item.date}</Text>
       </View>
-
-      {/* <View style={styles.statusBadge}>
-        <Text style={styles.statusText}>
-          {item.status === "On Time" ? "On Time" : "Late"}
-        </Text>
-      </View> */}
 
       <View style={styles.timeContainer}>
         <View style={styles.timeBlock}>
@@ -378,11 +362,9 @@ const HistoryScreen = () => {
   return (
     <View style={styles.androidSafeArea}>
       <SafeAreaView style={styles.container}>
-        {/* Profile Header */}
         <ProfileHeader />
         <View style={styles.divider} />
 
-        {/* Tab Selector */}
         <View style={styles.tabSelector}>
           <TouchableOpacity
             style={[
@@ -419,7 +401,6 @@ const HistoryScreen = () => {
           </TouchableOpacity>
         </View>
 
-        {/* Attendance Tab Content */}
         {activeTab === "attendance" ? (
           <>
             <View style={styles.historyHeader}>
@@ -461,9 +442,7 @@ const HistoryScreen = () => {
             )}
           </>
         ) : (
-          /* Earnings Tab Content */
           <>
-            {/* Earnings Summary Cards */}
             <View style={styles.earningsCards}>
               <View style={styles.earningsCardRow}>
                 <EarningsCard
@@ -684,7 +663,7 @@ const styles = StyleSheet.create({
   },
   listContainer: {
     paddingHorizontal: 20,
-    paddingBottom: 100, // Extra space for bottom navigation
+    paddingBottom: 100,
   },
   attendanceItem: {
     backgroundColor: "#FFFFFF",
@@ -759,7 +738,6 @@ const styles = StyleSheet.create({
     fontFamily: "PublicSans-Regular",
     textAlign: "center",
   },
-  // Earnings tab styles
   earningsCards: {
     paddingHorizontal: 20,
     marginBottom: 20,

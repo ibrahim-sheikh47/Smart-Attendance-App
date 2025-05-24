@@ -459,9 +459,9 @@ const SupervisorHistory = () => {
           <Text style={styles.employeeName}>{item.employeeName}</Text>
           <Text style={styles.employeeId}>{item.empId}</Text>
         </View>
-        <View style={[styles.statusBadge, item.status === "Late" && styles.lateBadge]}>
+        {/* <View style={[styles.statusBadge, item.status === "Late" && styles.lateBadge]}>
           <Text style={[styles.statusText, item.status === "Late" && styles.lateStatusText]}>{item.status}</Text>
-        </View>
+        </View> */}
       </View>
 
       <View style={styles.timeContainer}>

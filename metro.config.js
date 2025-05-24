@@ -1,10 +1,9 @@
-// Learn more https://docs.expo.io/guides/customizing-metro
-const { getDefaultConfig } = require('expo/metro-config');
+const { getDefaultConfig } = require("expo/metro-config");
 
-/** @type {import('expo/metro-config').MetroConfig} */
-const config = getDefaultConfig(__dirname);
+const defaultConfig = getDefaultConfig(__dirname);
 
-config.resolver.unstable_enablePackageExports = false;
+defaultConfig.resolver.assetExts.push("hcscript");
+defaultConfig.transformer.assetPlugins = ["expo-asset/tools/hashAssetFiles"];
+defaultConfig.resolver.unstable_enablePackageExports = false;
 
-module.exports = config;
-
+module.exports = defaultConfig;

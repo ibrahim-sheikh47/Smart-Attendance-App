@@ -87,7 +87,7 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace "com.smartattendanceapp"
+    namespace 'com.attendancetracking.app'
     defaultConfig {
         applicationId 'com.attendancetracking.app'
         minSdkVersion rootProject.ext.minSdkVersion

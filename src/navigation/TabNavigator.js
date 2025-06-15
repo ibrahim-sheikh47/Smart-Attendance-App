@@ -6,9 +6,8 @@ import { colors } from "../constants/colors"
 import HomeScreen from "../screens/home/homeScreen"
 import HistoryScreen from "../screens/HistoryScreen"
 import ProfileScreen from "../screens/ProfileScreen"
-import QRCodeScreen from "../screens/QRCodeScreen"
+import EmployeeQRCodeScreen from "../screens/EmployeeQRCodeScreen"
 import ReportScreen from "../screens/ReportScreen"
-import AttendanceTypeScreen from "../screens/AttendanceTypeScreen"
 
 // Create tab navigator and stack navigator
 const Tab = createBottomTabNavigator()
@@ -21,8 +20,7 @@ const Stack = createNativeStackNavigator()
 const QRCodeStack = () => {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="AttendanceType" component={AttendanceTypeScreen} />
-      <Stack.Screen name="QRScanner" component={QRCodeScreen} />
+      <Stack.Screen name="EmployeeQRCode" component={EmployeeQRCodeScreen} />
     </Stack.Navigator>
   )
 }

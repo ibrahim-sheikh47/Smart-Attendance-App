@@ -22,6 +22,7 @@ import { StatusBar } from "expo-status-bar";
 import * as ImagePicker from "expo-image-picker";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { useNavigation } from "@react-navigation/native";
+import { CommonActions } from "@react-navigation/native";
 
 const ProfileScreen = () => {
   const navigation = useNavigation();
@@ -64,13 +65,43 @@ const ProfileScreen = () => {
   };
 
   const handleSignOut = async () => {
-    try {
-      await signOut(auth);
-      // Navigation will be handled by the auth state listener in your app
-    } catch (error) {
-      Alert.alert("Error", "Failed to sign out. Please try again.");
-    }
-    navigation.navigate("Signin");
+    Alert.alert(
+      "Logout",
+      "Are you sure you want to logout?",
+      [
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+        {
+          text: "Logout",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              // Sign out from Firebase
+              await signOut(auth);
+
+              // Reset navigation stack and navigate to signin
+              // This prevents users from going back to authenticated screens
+              navigation.dispatch(
+                CommonActions.reset({
+                  index: 0,
+                  routes: [
+                    {
+                      name: "Signin",
+                    },
+                  ],
+                })
+              );
+            } catch (error) {
+              console.error("Error signing out:", error);
+              Alert.alert("Error", "Failed to sign out. Please try again.");
+            }
+          },
+        },
+      ],
+      { cancelable: false }
+    );
   };
 
   const pickImage = async () => {
@@ -184,7 +215,7 @@ const ProfileScreen = () => {
     >
       <StatusBar barStyle="dark-content" />
       {userCollection === "supervisors" && (
-        <View style={{marginLeft:10}}>
+        <View style={{ marginLeft: 10 }}>
           <MaterialCommunityIcons
             name="arrow-left"
             size={30}

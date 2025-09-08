@@ -1,15 +1,20 @@
-import { StyleSheet, View, Text } from "react-native"
-import { MaterialCommunityIcons } from "@expo/vector-icons"
-import { colors } from "../constants/colors"
+import { StyleSheet, View, Text } from "react-native";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { colors } from "../constants/colors";
 
 const TeamAttendanceItem = ({ item }) => {
-  const isCheckIn = item.type === "in"
-//   const isEarly = item.status.includes("Early")
-//   const statusColor = isEarly ? colors.green : "#E74C3C"
+  const isCheckIn = item.type === "in";
+  //   const isEarly = item.status.includes("Early")
+  //   const statusColor = isEarly ? colors.green : "#E74C3C"
 
   return (
     <View style={styles.container}>
-      <View style={[styles.iconContainer, { backgroundColor: isCheckIn ? "#E6F7F1" : "#FDEDEC" }]}>
+      <View
+        style={[
+          styles.iconContainer,
+          { backgroundColor: isCheckIn ? "#E6F7F1" : "#FDEDEC" },
+        ]}
+      >
         <MaterialCommunityIcons
           name={isCheckIn ? "login" : "logout"}
           size={24}
@@ -19,7 +24,9 @@ const TeamAttendanceItem = ({ item }) => {
 
       <View style={styles.detailsContainer}>
         <Text style={styles.nameText}>{item.employeeName}</Text>
-        <Text style={styles.typeText}>{isCheckIn ? "Checked In" : "Checked Out"}</Text>
+        <Text style={styles.typeText}>
+          {isCheckIn ? "Checked In" : "Checked Out"}
+        </Text>
       </View>
 
       <View style={styles.timeContainer}>
@@ -27,8 +34,8 @@ const TeamAttendanceItem = ({ item }) => {
         {/* <Text style={[styles.statusText, { color: statusColor }]}>{item.status}</Text> */}
       </View>
     </View>
-  )
-}
+  );
+};
 
 const styles = StyleSheet.create({
   container: {
@@ -54,6 +61,7 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     marginBottom: 5,
     fontFamily: "PublicSans-SemiBold",
+    color: "#000000",
   },
   typeText: {
     fontSize: 14,
@@ -68,11 +76,13 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     marginBottom: 5,
     fontFamily: "PublicSans-Bold",
+    color: "#000000",
   },
   statusText: {
     fontSize: 14,
     fontFamily: "PublicSans-Regular",
+    color:"#000000"
   },
-})
+});
 
-export default TeamAttendanceItem
+export default TeamAttendanceItem;

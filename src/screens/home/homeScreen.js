@@ -100,33 +100,33 @@ const HomeScreen = () => {
   };
 
   // Calculate earnings based on hours worked and hourly rate
-// REPLACE your existing calculateEarnings function with this:
-const calculateEarnings = () => {
-  const hoursWorked = calculateHoursWorked();
+  // REPLACE your existing calculateEarnings function with this:
+  const calculateEarnings = () => {
+    const hoursWorked = calculateHoursWorked();
 
-  if (hoursWorked === 0) return "0.00";
+    if (hoursWorked === 0) return "0.00";
 
-  // Get overtime rate from user profile (default to 1.5x if not set)
-  const overtimeRate = userProfile?.overtimeRate || hourlyRate * 1.5;
+    // Get overtime rate from user profile (default to 1.5x if not set)
+    const overtimeRate = userProfile?.overtimeRate || hourlyRate * 1.5;
 
-  // Define regular work hours (typically 8 hours)
-  const regularWorkHours = 8;
+    // Define regular work hours (typically 8 hours)
+    const regularWorkHours = 8;
 
-  let totalEarnings = 0;
+    let totalEarnings = 0;
 
-  if (hoursWorked <= regularWorkHours) {
-    // No overtime - all hours at regular rate
-    totalEarnings = hoursWorked * hourlyRate;
-  } else {
-    // Has overtime - split calculation
-    const regularHours = regularWorkHours;
-    const overtimeHours = hoursWorked - regularWorkHours;
+    if (hoursWorked <= regularWorkHours) {
+      // No overtime - all hours at regular rate
+      totalEarnings = hoursWorked * hourlyRate;
+    } else {
+      // Has overtime - split calculation
+      const regularHours = regularWorkHours;
+      const overtimeHours = hoursWorked - regularWorkHours;
 
-    totalEarnings = (regularHours * hourlyRate) + (overtimeHours * overtimeRate);
-  }
+      totalEarnings = regularHours * hourlyRate + overtimeHours * overtimeRate;
+    }
 
-  return totalEarnings.toFixed(2);
-};
+    return totalEarnings.toFixed(2);
+  };
 
   // Helper function to convert Firestore timestamp to Date
   const convertTimestampToDate = (timestamp) => {
@@ -507,6 +507,8 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: "bold",
     fontFamily: "PublicSans-Bold",
+
+    color: "#000000",
   },
   dateText: {
     fontSize: 18,
@@ -533,6 +535,8 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: "bold",
     fontFamily: "PublicSans-Bold",
+
+    color: "#000000",
   },
   seeMoreText: {
     fontSize: 16,

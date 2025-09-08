@@ -11,7 +11,14 @@ import {
 import React, { useState, useEffect } from "react";
 import ProfileHeader from "../components/ProfileHeader";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { collection, query, where, getDocs, getDoc, doc } from "firebase/firestore";
+import {
+  collection,
+  query,
+  where,
+  getDocs,
+  getDoc,
+  doc,
+} from "firebase/firestore";
 import { auth, firestoreDb } from "../config/firebaseConfig";
 import {
   format,
@@ -176,7 +183,8 @@ const ReportScreen = () => {
         const isHoliday = isWeekend(date);
 
         // Skip dates before user joined
-        const isBeforeJoinDate = isBefore(date, userJoinDate) && !isSameDay(date, userJoinDate);
+        const isBeforeJoinDate =
+          isBefore(date, userJoinDate) && !isSameDay(date, userJoinDate);
 
         // Skip future dates (after today)
         const isFutureDate = isAfter(date, today) && !isToday(date);
@@ -315,16 +323,20 @@ const ReportScreen = () => {
               key={`day-${day.day}`}
               style={[styles.calendarDay, getStatusStyle(day.status)]}
             >
-              <Text style={[
-                styles.dayNumber,
-                day.status === "notApplicable" && styles.notApplicableText
-              ]}>
+              <Text
+                style={[
+                  styles.dayNumber,
+                  day.status === "notApplicable" && styles.notApplicableText,
+                ]}
+              >
                 {day.day}
               </Text>
-              <Text style={[
-                styles.dayName,
-                day.status === "notApplicable" && styles.notApplicableText
-              ]}>
+              <Text
+                style={[
+                  styles.dayName,
+                  day.status === "notApplicable" && styles.notApplicableText,
+                ]}
+              >
                 {getDayName(day.dayOfWeek).substring(0, 3)}
               </Text>
             </View>
@@ -341,117 +353,126 @@ const ReportScreen = () => {
 
   return (
     <View style={styles.androidSafeArea}>
-    <SafeAreaView style={styles.container}>
-      {/* Profile Header */}
-      <ProfileHeader />
-      <View style={styles.divider} />
+      <SafeAreaView style={styles.container}>
+        {/* Profile Header */}
+        <ProfileHeader />
+        <View style={styles.divider} />
 
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        <View style={styles.header}>
-          <Text style={styles.title}>Attendance Report</Text>
-          <View style={styles.monthSelector}>
-            <TouchableOpacity onPress={handlePreviousMonth}>
-              <MaterialCommunityIcons
-                name="chevron-left"
-                size={24}
-                color="#333"
-              />
-            </TouchableOpacity>
-            <Text style={styles.monthText}>
-              {format(selectedMonth, "MMM yyyy")}
-            </Text>
-            <TouchableOpacity onPress={handleNextMonth}>
-              <MaterialCommunityIcons
-                name="chevron-right"
-                size={24}
-                color="#333"
-              />
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* Summary Cards */}
-        <View style={styles.summaryContainer}>
-          <View style={styles.summaryCard}>
-            <View style={styles.summaryIconContainer}>
-              <Text style={styles.summaryLabel}>Presents</Text>
-              <MaterialCommunityIcons
-                name="check-circle"
-                size={20}
-                color={colors.green}
-              />
+        <ScrollView contentContainerStyle={styles.scrollContent}>
+          <View style={styles.header}>
+            <Text style={styles.title}>Attendance Report</Text>
+            <View style={styles.monthSelector}>
+              <TouchableOpacity onPress={handlePreviousMonth}>
+                <MaterialCommunityIcons
+                  name="chevron-left"
+                  size={24}
+                  color="#333"
+                />
+              </TouchableOpacity>
+              <Text style={styles.monthText}>
+                {format(selectedMonth, "MMM yyyy")}
+              </Text>
+              <TouchableOpacity onPress={handleNextMonth}>
+                <MaterialCommunityIcons
+                  name="chevron-right"
+                  size={24}
+                  color="#333"
+                />
+              </TouchableOpacity>
             </View>
-            <Text style={[styles.summaryValue, { color: colors.green }]}>
-              {summary.present}
-            </Text>
           </View>
 
-          <View style={styles.summaryCard}>
-            <View style={styles.summaryIconContainer}>
-              <Text style={styles.summaryLabel}>Absents</Text>
+          {/* Summary Cards */}
+          <View style={styles.summaryContainer}>
+            <View style={styles.summaryCard}>
+              <View style={styles.summaryIconContainer}>
+                <Text style={styles.summaryLabel}>Presents</Text>
+                <MaterialCommunityIcons
+                  name="check-circle"
+                  size={20}
+                  color={colors.green}
+                />
+              </View>
+              <Text style={[styles.summaryValue, { color: colors.green }]}>
+                {summary.present}
+              </Text>
+            </View>
+
+            <View style={styles.summaryCard}>
+              <View style={styles.summaryIconContainer}>
+                <Text style={styles.summaryLabel}>Absents</Text>
+                <MaterialCommunityIcons
+                  name="close-circle"
+                  size={20}
+                  color="#E74C3C"
+                />
+              </View>
+              <Text style={[styles.summaryValue, { color: "#E74C3C" }]}>
+                {summary.absent.toString().padStart(2, "0")}
+              </Text>
+            </View>
+          </View>
+
+          {loading ? (
+            <View style={styles.loadingContainer}>
+              <ActivityIndicator size="large" color={colors.green} />
+              <Text style={styles.loadingText}>Loading attendance data...</Text>
+            </View>
+          ) : error ? (
+            <View style={styles.errorContainer}>
               <MaterialCommunityIcons
-                name="close-circle"
-                size={20}
+                name="alert-circle"
+                size={40}
                 color="#E74C3C"
               />
+              <Text style={styles.errorText}>{error}</Text>
+              <TouchableOpacity
+                style={styles.retryButton}
+                onPress={fetchAttendanceData}
+              >
+                <Text style={styles.retryButtonText}>Retry</Text>
+              </TouchableOpacity>
             </View>
-            <Text style={[styles.summaryValue, { color: "#E74C3C" }]}>
-              {summary.absent.toString().padStart(2, "0")}
-            </Text>
-          </View>
-        </View>
-
-        {loading ? (
-          <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color={colors.green} />
-            <Text style={styles.loadingText}>Loading attendance data...</Text>
-          </View>
-        ) : error ? (
-          <View style={styles.errorContainer}>
-            <MaterialCommunityIcons
-              name="alert-circle"
-              size={40}
-              color="#E74C3C"
-            />
-            <Text style={styles.errorText}>{error}</Text>
-            <TouchableOpacity
-              style={styles.retryButton}
-              onPress={fetchAttendanceData}
-            >
-              <Text style={styles.retryButtonText}>Retry</Text>
-            </TouchableOpacity>
-          </View>
-        ) : (
-          <View
-            style={[styles.calendarContainer, { marginTop: 0, paddingTop: 10 }]}
-          >
-            {renderCalendarGrid()}
-          </View>
-        )}
-
-        {/* Legend */}
-        <View style={styles.legendContainer}>
-          <View style={styles.legendItem}>
+          ) : (
             <View
-              style={[styles.legendDot, { backgroundColor: colors.green }]}
-            />
-            <Text style={styles.legendText}>Present</Text>
+              style={[
+                styles.calendarContainer,
+                { marginTop: 0, paddingTop: 10 },
+              ]}
+            >
+              {renderCalendarGrid()}
+            </View>
+          )}
+
+          {/* Legend */}
+          <View style={styles.legendContainer}>
+            <View style={styles.legendItem}>
+              <View
+                style={[styles.legendDot, { backgroundColor: colors.green }]}
+              />
+              <Text style={styles.legendText}>Present</Text>
+            </View>
+            <View style={styles.legendItem}>
+              <View
+                style={[styles.legendDot, { backgroundColor: "#E74C3C" }]}
+              />
+              <Text style={styles.legendText}>Absent</Text>
+            </View>
+            <View style={styles.legendItem}>
+              <View
+                style={[styles.legendDot, { backgroundColor: "#CCCCCC" }]}
+              />
+              <Text style={styles.legendText}>Holiday</Text>
+            </View>
+            <View style={styles.legendItem}>
+              <View
+                style={[styles.legendDot, { backgroundColor: "#F0F0F0" }]}
+              />
+              <Text style={styles.legendText}>N/A</Text>
+            </View>
           </View>
-          <View style={styles.legendItem}>
-            <View style={[styles.legendDot, { backgroundColor: "#E74C3C" }]} />
-            <Text style={styles.legendText}>Absent</Text>
-          </View>
-          <View style={styles.legendItem}>
-            <View style={[styles.legendDot, { backgroundColor: "#CCCCCC" }]} />
-            <Text style={styles.legendText}>Holiday</Text>
-          </View>
-          <View style={styles.legendItem}>
-            <View style={[styles.legendDot, { backgroundColor: "#F0F0F0" }]} />
-            <Text style={styles.legendText}>N/A</Text>
-          </View>
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+        </ScrollView>
+      </SafeAreaView>
     </View>
   );
 };
@@ -459,7 +480,7 @@ const ReportScreen = () => {
 export default ReportScreen;
 
 const styles = StyleSheet.create({
-    androidSafeArea: {
+  androidSafeArea: {
     flex: 1,
     backgroundColor: "#FFFFFF",
     paddingTop: Platform.OS === "android" ? 30 : 0,
@@ -502,12 +523,13 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     marginHorizontal: 5,
     fontFamily: "PublicSans-Bold",
+    color: "#333",
   },
   summaryContainer: {
     flexDirection: "row",
     justifyContent: "space-between",
     marginBottom: 10,
-    gap: 10
+    gap: 10,
   },
   summaryCard: {
     flex: 1,
@@ -524,7 +546,7 @@ const styles = StyleSheet.create({
     marginBottom: 5,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: 'space-between'
+    justifyContent: "space-between",
   },
   summaryLabel: {
     fontSize: 14,
@@ -605,6 +627,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "bold",
     fontFamily: "PublicSans-Bold",
+    color: "#333",
   },
   dayName: {
     fontSize: 10,

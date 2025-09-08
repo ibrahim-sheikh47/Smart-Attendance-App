@@ -405,14 +405,14 @@ const HistoryScreen = () => {
           <>
             <View style={styles.historyHeader}>
               <Text style={styles.historyTitle}>Attendance History</Text>
-              <TouchableOpacity style={styles.filterButton}>
+              {/* <TouchableOpacity style={styles.filterButton}>
                 <Text style={styles.filterText}>{selectedMonth}</Text>
                 <MaterialCommunityIcons
                   name="chevron-down"
                   size={20}
                   color="#000"
                 />
-              </TouchableOpacity>
+              </TouchableOpacity> */}
             </View>
 
             {loading && !refreshing ? (
@@ -624,6 +624,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: "PublicSans-Medium",
     marginRight: 4,
+    color: "#333",
   },
   loadingContainer: {
     flex: 1,

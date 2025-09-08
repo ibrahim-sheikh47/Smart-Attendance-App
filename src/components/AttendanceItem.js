@@ -66,6 +66,8 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     marginBottom: 5,
     fontFamily: "PublicSans-SemiBold",
+
+    color: "#000000",
   },
   dateText: {
     fontSize: 14,

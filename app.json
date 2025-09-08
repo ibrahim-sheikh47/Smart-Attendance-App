@@ -4,11 +4,11 @@
     "slug": "smart-attendance-app",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./src/assets/icon.png",
+    "icon": "./src/assets/ic-launcher.png",
     "userInterfaceStyle": "light",
     "newArchEnabled": false,
     "splash": {
-      "image": "./src/assets/splash-icon.png",
+      "image": "./src/assets/ic-launcher.png",
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
@@ -17,7 +17,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./src/assets/adaptive-icon.png",
+        "foregroundImage": "./src/assets/ic-launcher.png",
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
@@ -30,7 +30,7 @@
       "package": "com.attendancetracking.app"
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/ic-launcher.png"
     },
     "plugins": [
       [

@@ -571,6 +571,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: "bold",
     fontFamily: "PublicSans-Bold",
+    color: "#000000",
   },
   dateText: {
     fontSize: 18,
@@ -597,6 +598,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: "bold",
     fontFamily: "PublicSans-Bold",
+    color: "#000000",
   },
   seeMoreText: {
     fontSize: 16,

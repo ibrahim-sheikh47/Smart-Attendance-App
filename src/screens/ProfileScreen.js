@@ -355,6 +355,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
     fontSize: 16,
     fontFamily: "PublicSans-Regular",
+    color: colors.green 
   },
   errorContainer: {
     flex: 1,

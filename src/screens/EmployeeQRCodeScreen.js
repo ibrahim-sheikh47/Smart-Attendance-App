@@ -136,8 +136,6 @@ const EmployeeQRCodeScreen = () => {
           </View>
         ) : (
           <View style={styles.qrContainer}>
-
-
             <View style={styles.qrCodeWrapper}>
               <Image
                 source={{ uri: qrCodeUrl }}
@@ -145,7 +143,6 @@ const EmployeeQRCodeScreen = () => {
                 resizeMode="contain"
               />
             </View>
-
           </View>
         )}
       </View>
@@ -174,6 +171,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: "600",
     fontFamily: "PublicSans-SemiBold",
+    color: "#000000",
   },
   refreshButton: {
     padding: 8,
@@ -243,13 +241,13 @@ const styles = StyleSheet.create({
     fontWeight: "500",
     fontFamily: "PublicSans-Medium",
   },
-qrContainer: {
-  flex: 1,
-  justifyContent: "center", // ✅ Vertically center
-  alignItems: "center",     // ✅ Horizontally center
-  paddingHorizontal: 10,
-  paddingTop: 20,
-},
+  qrContainer: {
+    flex: 1,
+    justifyContent: "center", // ✅ Vertically center
+    alignItems: "center", // ✅ Horizontally center
+    paddingHorizontal: 10,
+    paddingTop: 20,
+  },
 
   qrHeader: {
     alignItems: "center",

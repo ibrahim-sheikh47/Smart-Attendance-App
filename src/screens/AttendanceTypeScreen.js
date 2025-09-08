@@ -161,6 +161,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: "600",
     fontFamily: "PublicSans-SemiBold",
+    color: "#000000",
   },
   placeholder: {
     width: 40,

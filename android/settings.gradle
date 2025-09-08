@@ -1,12 +1,4 @@
 pluginManagement {
-  repositories {
-    gradlePluginPortal()
-    google()
-    mavenCentral()
-    maven { url("https://jitpack.io") }
-  }
-
-  // React Native Gradle Plugin
   def reactNativeGradlePlugin = new File(
     providers.exec {
       workingDir(rootDir)
@@ -14,8 +6,7 @@ pluginManagement {
     }.standardOutput.asText.get().trim()
   ).getParentFile().absolutePath
   includeBuild(reactNativeGradlePlugin)
-
-  // Expo Modules Autolinking
+  
   def expoPluginsPath = new File(
     providers.exec {
       workingDir(rootDir)
@@ -27,24 +18,10 @@ pluginManagement {
 }
 
 plugins {
-  id("com.facebook.react.settings") apply false
-  id("expo-autolinking-settings") apply false
+  id("com.facebook.react.settings")
+  id("expo-autolinking-settings")
 }
 
-dependencyResolutionManagement {
-  repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-  repositories {
-    google()
-    mavenCentral()
-    maven { url("https://jitpack.io") }
-  }
-}
-
-rootProject.name = 'Smart Attendance App'
-
-include ':app'
-
-// Configure React and Expo extensions AFTER plugins block
 extensions.configure(com.facebook.react.ReactSettingsExtension) { ex ->
   if (System.getenv('EXPO_USE_COMMUNITY_AUTOLINKING') == '1') {
     ex.autolinkLibrariesFromCommand()
@@ -52,7 +29,11 @@ extensions.configure(com.facebook.react.ReactSettingsExtension) { ex ->
     ex.autolinkLibrariesFromCommand(expoAutolinking.rnConfigCommand)
   }
 }
-
 expoAutolinking.useExpoModules()
+
+rootProject.name = 'Smart Attendance App'
+
 expoAutolinking.useExpoVersionCatalog()
+
+include ':app'
 includeBuild(expoAutolinking.reactNativeGradlePlugin)

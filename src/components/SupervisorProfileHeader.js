@@ -53,7 +53,7 @@ const SupervisorProfileHeader = () => {
   }
 
   if (loading) {
-    return <Text style={{ padding: 20 }}>Loading profile…</Text>
+    return <Text style={{ padding: 20 , color: colors.green }}>Loading profile…</Text>
   }
 
   return (
@@ -123,6 +123,7 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontWeight: "bold",
     fontFamily: "PublicSans-Bold",
+    color:"#000000"
   },
   roleText: {
     fontSize: 16,

@@ -5,6 +5,7 @@ import TabNavigator from "../navigation/TabNavigator"
 import SupervisorTabNavigator from "../navigation/SupervisorTabNavigator" // Import the SupervisorTabNavigator
 import ChangePassword from "../screens/auth/ChangePassword"
 import ProfileScreen from "../screens/ProfileScreen"
+import ForgotPassword from "../screens/auth/ForgotPassword"
 
 const Stack = createNativeStackNavigator()
 
@@ -21,6 +22,7 @@ export default function AppNavigator() {
       <Stack.Screen name="SupervisorTabNavigator" component={SupervisorTabNavigator} />
       <Stack.Screen name="ProfileScreen" component={ProfileScreen} />
       <Stack.Screen name="ChangePassword" component={ChangePassword} />
+      <Stack.Screen name="ForgotPassword" component={ForgotPassword} />
     </Stack.Navigator>
   )
 }
